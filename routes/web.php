@@ -31,6 +31,7 @@ use App\Http\Controllers\Frontend\CarOwnerAuthController;
 use App\Http\Controllers\Frontend\ProfileCompletionController;
 use App\Http\Controllers\Frontend\ManagerRideCostController;
 use App\Http\Controllers\Frontend\RideCostConfigurationController;
+use App\Http\Controllers\Frontend\RideBookingController;
 
 use Illuminate\Support\Facades\DB;
 
@@ -61,6 +62,8 @@ Route::post('/login/resend-otp', [UserAuthController::class, 'resendLoginOtp'])-
 Route::get('/auth/google/redirect', [GoogleAuthController::class, 'redirect'])->name('google.redirect');
 Route::get('/auth/google/callback', [GoogleAuthController::class, 'callback'])->name('google.callback');
 
+Route::post('/calculate-ride-fare', [RideBookingController::class, 'calculateFare'])->name('ride.calculate.fare');
+
 
 
 Route::middleware(['auth:web'])->group(function () {
@@ -84,8 +87,8 @@ Route::middleware(['auth:web','user.type:user'])->prefix('user')->name('user.')-
     Route::middleware('profile.completed')->group(function () {
         Route::get('/profile', [UserProfileController::class, 'profile'])->name('profile');
         Route::put('/profile', [UserProfileController::class, 'updateProfile'])->name('profile.update');
-        // Route::put('/password', [UserAuthController::class,'updatePassword'])->name('password.update');
-        // Route::post('/profile/image', [UserAuthController::class,'updateImage'])->name('profile.image.update');
+  
+        Route::get('/user/continue-booking', [RideBookingController::class, 'continueBooking'])->name('booking.continue');
     });
     
     

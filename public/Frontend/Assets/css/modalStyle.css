@@ -684,3 +684,243 @@
         }
 
     }
+
+
+
+
+
+
+
+
+
+
+/* Pending Ride Modal */
+.pending-ride-modal {
+    border: 0;
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.15);
+}
+
+.pending-modal-header {
+    background: #172b4d;
+    color: #fff;
+    padding: 22px 25px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.pending-modal-header .d-flex {
+    gap: 14px;
+}
+
+.pending-icon {
+    width: 46px;
+    height: 46px;
+    background: rgba(255,255,255,0.13);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+}
+
+.pending-modal-header h5 {
+    margin: 0 0 5px;
+    font-size: 19px;
+    font-weight: 600;
+    color: #fff;
+}
+
+.pending-modal-header p {
+    margin: 0;
+    color: #cbd5e1;
+    font-size: 13px;
+}
+
+.pending-modal-header .close {
+    color: #fff;
+    opacity: 1;
+    text-shadow: none;
+    font-size: 26px;
+}
+
+.pending-modal-body {
+    padding: 25px;
+}
+
+.section-heading {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-size: 15px;
+    font-weight: 600;
+    color: #172b4d;
+    margin-bottom: 18px;
+}
+
+.section-heading i {
+    color: #f39c12;
+}
+
+.pending-modal-body label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #4b5563;
+    margin-bottom: 7px;
+}
+
+.pending-modal-body .form-control {
+    height: 44px;
+    border: 1px solid #e1e5eb;
+    border-radius: 7px;
+    font-size: 13px;
+    box-shadow: none;
+}
+
+.pending-modal-body .form-control:focus {
+    border-color: #f39c12;
+    box-shadow: 0 0 0 2px rgba(243,156,18,0.10);
+}
+
+.input-with-icon {
+    position: relative;
+}
+
+.input-with-icon > i {
+    position: absolute;
+    left: 13px;
+    top: 15px;
+    color: #8993a4;
+    z-index: 1;
+    font-size: 14px;
+}
+
+.input-with-icon input {
+    padding-left: 36px;
+}
+
+.fare-summary {
+    background: #f5f8fc;
+    border: 1px solid #e5eaf1;
+    border-radius: 10px;
+    padding: 18px 20px;
+    margin-top: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+}
+
+.fare-label {
+    color: #526176;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.fare-label i {
+    margin-right: 5px;
+    color: #f39c12;
+}
+
+.fare-summary h3 {
+    color: #168653;
+    font-size: 25px;
+    font-weight: 700;
+    margin: 7px 0 3px;
+}
+
+.fare-summary small {
+    color: #8791a1;
+    font-size: 11px;
+}
+
+.recalculate-btn {
+    background: #fff;
+    border: 1px solid #172b4d;
+    color: #172b4d;
+    border-radius: 7px;
+    padding: 10px 14px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.recalculate-btn:hover {
+    background: #172b4d;
+    color: #fff;
+}
+
+.pending-modal-footer {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 12px;
+    margin-top: 23px;
+}
+
+.btn-later,
+.btn-continue {
+    padding: 11px 20px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none !important;
+    cursor: pointer;
+}
+
+.btn-later {
+    border: 1px solid #d9dee7;
+    background: #fff;
+    color: #526176;
+}
+
+.btn-continue {
+    background: #f39c12;
+    color: #fff;
+    border: 1px solid #f39c12;
+}
+
+.btn-continue:hover {
+    background: #df8b08;
+    color: #fff;
+}
+
+@media (max-width: 576px) {
+    .pending-modal-body {
+        padding: 18px;
+    }
+
+    .fare-summary {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .pending-modal-footer {
+        flex-direction: column-reverse;
+    }
+
+    .pending-modal-footer button,
+    .pending-modal-footer a {
+        width: 100%;
+        text-align: center;
+    }
+}
+
+.estimated-distance {
+    font-size: 13px;
+    color: #64748b;
+    margin-top: 6px;
+}
+
+.estimated-distance i {
+    color: #f39c12;
+    margin-right: 4px;
+}
+
+.estimated-distance strong {
+    color: #172b4d;
+    font-weight: 600;
+}
+

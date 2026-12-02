@@ -46,6 +46,259 @@
             </div>
         </div>
     </div>
+
+
+
+
+@if(session()->has('pending_ride_booking'))
+    @php
+        $booking = session('pending_ride_booking');
+    @endphp
+
+    <div class="modal fade" id="pendingRideModal" tabindex="-1"
+         role="dialog" aria-labelledby="pendingRideModalLabel"
+         aria-hidden="true">
+
+        <div class="modal-dialog modal-dialog-centered modal-lg" role="document">
+            <div class="modal-content pending-ride-modal">
+
+                <!-- Header -->
+                <div class="pending-modal-header">
+                    <div class="d-flex align-items-center">
+                        <div class="pending-icon">
+                            <i class="fa-solid fa-car-side"></i>
+                        </div>
+                        <div>
+                            <h5 id="pendingRideModalLabel">Complete Your Ride</h5>
+                            <p>Review your trip details before continuing</p>
+                        </div>
+                    </div>
+
+                    <button type="button" class="close"
+                            data-dismiss="modal" aria-label="Close">
+                        <span>&times;</span>
+                    </button>
+                </div>
+
+                <div class="modal-body pending-modal-body">
+
+                    <form id="pendingRideForm">
+                        @csrf
+
+                        <div class="section-heading">
+                            <i class="fa-solid fa-route"></i>
+                            <span>Trip Information</span>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label>Pickup Location</label>
+                                <div class="input-with-icon">
+                                    <i class="fa-solid fa-location-dot"></i>
+                                    <input type="text" name="pickup_location"
+                                        class="form-control"
+                                        value="{{ $booking['pickup_location'] ?? '' }}"
+                                        placeholder="Enter pickup location" required>
+                                </div>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label>Drop Location</label>
+                                <div class="input-with-icon">
+                                    <i class="fa-solid fa-location-crosshairs"></i>
+                                    <input type="text" name="drop_location"
+                                        class="form-control"
+                                        value="{{ $booking['drop_location'] ?? '' }}"
+                                        placeholder="Enter drop location" required>
+                                </div>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label>Vehicle Type</label>
+                                <select name="vehicle_category"
+                                        class="form-control" required>
+                                    <option value="">Choose Vehicle</option>
+
+                                    @foreach ($vehicle_types as $vehicleType)
+                                        <option value="{{ $vehicleType->id }}"
+                                            {{ ($booking['vehicle_category'] ?? '') == $vehicleType->id ? 'selected' : '' }}>
+                                            {{ $vehicleType->vehicle_type }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                            </div>
+
+                            <div class="col-md-3 col-6 mb-3">
+                                <label>Pickup Date</label>
+                                <input type="date" name="pickup_date"
+                                    class="form-control"
+                                    value="{{ $booking['pickup_date'] ?? '' }}" required>
+                            </div>
+
+                            <div class="col-md-3 col-6 mb-3">
+                                <label>Pickup Time</label>
+                                <input type="time" name="pickup_time"
+                                    class="form-control"
+                                    value="{{ $booking['pickup_time'] ?? '' }}" required>
+                            </div>
+                        </div>
+
+                        <!-- Fare Summary -->
+                        <div class="fare-summary">
+                            <div>
+                                <span class="fare-label">
+                                    <i class="fa-solid fa-wallet"></i>
+                                    Estimated Fare
+                                </span>
+
+                                <h3 id="pendingFareAmount">
+                                    ₹{{ number_format($booking['total_fare'] ?? 0, 2) }}
+                                </h3>
+
+                                <div class="estimated-distance">
+                                    <i class="fa-solid fa-route"></i>
+                                    Estimated Distance:
+                                    <strong id="pendingEstimatedDistance">
+                                        {{ rtrim(rtrim(number_format((float) ($booking['estimated_distance'] ?? $booking['distance'] ?? 0), 2, '.', ''), '0'), '.') }} KM
+                                    </strong>
+                                </div>
+                            </div>
+
+                            <button type="button" id="recalculatePendingFare"
+                                    class="recalculate-btn">
+                                <i class="fa-solid fa-rotate"></i>
+                                Recalculate Fare
+                            </button>
+                        </div>
+
+                        <div id="pendingFareMessage" class="mt-2"></div>
+
+                        <!-- Footer -->
+                        <div class="pending-modal-footer">
+                            <button type="button" class="btn-later"
+                                    data-dismiss="modal">
+                                Later
+                            </button>
+
+                            <a href="{{ route('user.booking.continue') }}"
+                               class="btn-continue" id="continuePendingBooking">
+                                Continue Booking
+                                <i class="fa-solid fa-arrow-right"></i>
+                            </a>
+                        </div>
+
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+@endif
+
+
 </div>
+
+
+<script>
+$(document).ready(function () {
+    @if(session()->has('pending_ride_booking'))
+        $('#pendingRideModal').modal('show');
+    @endif
+});
+</script>
+
+<script>
+$(document).ready(function () {
+
+    let fareMessageTimer;
+    let pendingFareTimer;
+
+    // Automatically recalculate when any field changes
+    $('#pendingRideForm').on('change keyup', 'input, select', function () {
+
+        clearTimeout(pendingFareTimer);
+
+        // Wait until the user finishes typing
+        pendingFareTimer = setTimeout(function () {
+            $('#recalculatePendingFare').trigger('click');
+        }, 700);
+
+    });
+
+    // Recalculate fare
+    $('#recalculatePendingFare').on('click', function () {
+
+        let form = $('#pendingRideForm');
+        let button = $(this);
+
+        // Validate fields
+        if (!form[0].checkValidity()) {
+            form[0].reportValidity();
+            return;
+        }
+
+        button.prop('disabled', true)
+            .html('<i class="fa-solid fa-spinner fa-spin"></i> Calculating...');
+
+        $.ajax({
+            url: "{{ route('ride.calculate.fare') }}",
+            type: "POST",
+            data: form.serialize(),
+
+            success: function (response) {
+
+                // Clear previous message timer
+                clearTimeout(fareMessageTimer);
+
+                if (response.status === true) {
+
+                    // Update fare
+                    $('#pendingFareAmount').text(
+                        '₹' + parseFloat(response.total_fare).toFixed(2)
+                    );
+
+                    // Update estimated distance
+                    $('#pendingEstimatedDistance').text(
+                        parseFloat(response.estimated_distance).toString() + ' KM'
+                    );
+
+                    $('#pendingFareMessage').html(
+                        '<span class="text-success">' +
+                        '<i class="fa-solid fa-circle-check"></i> ' +
+                        'Fare updated successfully.' +
+                        '</span>'
+                    );
+
+                } else {
+
+                    $('#pendingFareMessage').html(
+                        '<span class="text-danger">' +
+                        (response.message || 'Unable to calculate fare.') +
+                        '</span>'
+                    );
+                }
+
+                // Hide message after 3 seconds
+                fareMessageTimer = setTimeout(function () {
+                    $('#pendingFareMessage').fadeOut(400, function () {
+                        $(this).html('').show();
+                    });
+                }, 3000);
+            },
+
+            error: function (xhr) {
+                $('#pendingFareMessage')
+                    .html('<span class="text-danger">Unable to calculate fare. Please try again.</span>');
+            },
+
+            complete: function () {
+                button.prop('disabled', false)
+                    .html('<i class="fa-solid fa-rotate"></i> Recalculate Fare');
+            }
+        });
+
+    });
+
+});
+</script>
 
 @endsection

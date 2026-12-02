@@ -9,6 +9,7 @@ use App\Models\HomeAllSection;
 use App\Models\PopularDestination;
 use App\Models\VehicleRate;
 use App\Models\ContactDetails;
+use App\Models\VehicleType;
 use App\Helpers\LocationHelper;
 use Illuminate\Http\Request;
 
@@ -28,10 +29,12 @@ class HomeController extends Controller
             ->where('status', 1)
             ->get();
 
+        $vehicle_types = VehicleType::where('status', 1)->get();
+
         $contact_details = ContactDetails::first();
 
-        return view('Frontend.index', compact('get_banner', 'get_home_details', 'get_popDestination', 'vehicle_rates', 'contact_details'));
-    }
+        return view('Frontend.index', compact('get_banner', 'get_home_details', 'get_popDestination', 'vehicle_rates', 'contact_details', 'vehicle_types'));
+    } 
 
 
     public function location_fetch(Request $request)

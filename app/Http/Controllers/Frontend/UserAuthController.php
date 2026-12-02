@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Frontend;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Models\Country;
+use App\Models\VehicleType;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Validator;
@@ -746,7 +747,8 @@ class UserAuthController extends Controller
 
     public function dashboard(){
         $countries = Country::where('country_code', 'IN')->orderBy('country_name')->get();
-        return view('User-Dashboard.dashboard', compact('countries'));
+        $vehicle_types = VehicleType::where('status', 1)->get();
+        return view('User-Dashboard.dashboard', compact('countries', 'vehicle_types'));
     }
 
     public function logout(Request $request)

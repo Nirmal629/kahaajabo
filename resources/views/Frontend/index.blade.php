@@ -105,45 +105,116 @@
                 </li>
             </ul>
             <div class="tab-content" id="pills-tabContent">
-                <div class="tab-pane fade show active" id="pills-home" role="tabpanel" aria-labelledby="pills-home-tab">
-                    <div class="row">
-                        <div class="col-md col-12">
-                            <div class="box">
-                                <h6>Pick Up Location</h6>
-                                <input type="text" class="form-control" placeholder="City or Airport">
+                <div class="tab-pane fade show active" id="pills-home"
+                    role="tabpanel" aria-labelledby="pills-home-tab">
+
+                    <form id="rideBookingForm" method="POST">
+                        @csrf
+
+                        <div class="row">
+
+                            <div class="col-md col-12">
+                                <div class="box">
+                                    <h6>Pick Up Location</h6>
+                                    <input type="text" name="pickup_location"
+                                        class="form-control"
+                                        placeholder="City or Airport" required>
+                                </div>
                             </div>
+
+                            <div class="col-md col-12">
+                                <div class="box">
+                                    <h6>Drop Location</h6>
+                                    <input type="text" name="drop_location"
+                                        class="form-control"
+                                        placeholder="City or Airport" required>
+                                </div>
+                            </div>
+
+                            <div class="col-md col-12">
+                                <div class="box">
+                                    <h6>Pickup Date</h6>
+                                    <input type="date" name="pickup_date"
+                                        class="form-control"
+                                        min="{{ date('Y-m-d') }}" required>
+                                </div>
+                            </div>
+
+                            <div class="col-md col-12">
+                                <div class="box">
+                                    <h6>Pickup Time</h6>
+                                    <input type="time" name="pickup_time"
+                                        class="form-control" required>
+                                </div>
+                            </div>
+
+                            <div class="col-md col-12">
+                                <div class="box">
+                                    <h6>Vehicle Category</h6>
+                                    <select name="vehicle_category"
+                                        class="form-control" required>
+                                        <option value="">Choose..</option>
+                                        @foreach ($vehicle_types as $vehicle_typesVal)
+                                            <option value="{{ $vehicle_typesVal->id }}">
+                                                {{ $vehicle_typesVal->vehicle_type }}
+                                            </option>
+                                        @endforeach
+                                    </select>
+                                </div>
+                            </div>
+
                         </div>
 
-                        <div class="col-md col-12">
-                            <div class="box">
-                                <h6>Drop Location</h6>
-                                <input type="text" class="form-control" placeholder="City or Airport">
-                            </div>
+                        <div class="text-center mt-4" id="calculateButtonWrapper">
+                            <button type="submit" id="calculateFareBtn"
+                                class="Primary-btn request_btn">
+                                Calculate Ride Fare
+                                <i class="fa-solid fa-arrow-right ml-2"></i>
+                            </button>
                         </div>
 
-                        <div class="col-md col-12">
-                            <div class="box">
-                                <h6>Pickup Date</h6>
-                                <input type="date" class="form-control">
+                    </form>
+
+                    <!-- FARE RESULT -->
+                    <div id="fareResult" style="display:none;">
+
+                        <div class="fare-result-card">
+
+                            <div class="fare-result-content">
+
+                                <div class="fare-price">
+                                    <span class="fare-label">Estimated Ride Fare</span>
+                                    <h2 id="totalFare">₹0.00</h2>
+                                </div>
+
+                                <div class="fare-distance">
+                                    <span class="fare-label">Total Distance</span>
+                                    <h3 id="totalDistance">0 KM</h3>
+                                </div>
+
                             </div>
+
                         </div>
 
-                        <div class="col-md col-12">
-                            <div class="box">
-                                <h6>Pickup Time</h6>
-                                <input type="time" class="form-control">
-                            </div>
-                        </div>
+                        <!-- BOOK NOW BUTTON BELOW THE CARD -->
+                        {{-- <div class="text-center mt-4">
+                            <a href="javascript:void(0)" id="bookNowBtn"
+                                class="Primary-btn request_btn">
+                                <i class="fa-solid fa-car mr-2"></i>
+                                Book Now
+                                <i class="fa-solid fa-arrow-right ml-2"></i>
+                            </a>
+                        </div> --}}
 
-                        <div class="col-md col-12">
-                            <div class="box">
-                                <h6>Vehicle Category</h6>
-                                <input type="text" class="form-control" placeholder="Select Vehicle">
-                            </div>
-                        </div>
                     </div>
+
+                    <!-- ERROR MESSAGE -->
+                    <div id="fareError" class="alert alert-danger mt-3"
+                        style="display:none;">
+                    </div>
+
                 </div>
-                <div class="tab-pane fade" id="pills-profile" role="tabpanel" aria-labelledby="pills-profile-tab">
+                {{-- <div class="tab-pane fade" id="pills-profile" role="tabpanel" aria-labelledby="pills-profile-tab">
                     <div class="row">
                         <div class="col-md-3 col-12">
                             <div class="box">
@@ -229,11 +300,17 @@
                             </div>
                         </div>
                     </div>
-                </div>
+                </div> --}}
             </div>
 
         </div>
-        <button class="Primary-btn request_btn"><i class="fa-solid fa-phone mr-2"></i>Request Ride Confirmation</button>
+        {{-- <button class="Primary-btn request_btn"><i class="fa-solid fa-phone mr-2"></i>Request Ride Confirmation</button> --}}
+        <a href="javascript:void(0)" id="bookNowBtn"
+            class="Primary-btn request_btn" style="display: none;">
+            <i class="fa-solid fa-car mr-2"></i>
+            Book Now
+            <i class="fa-solid fa-arrow-right ml-2"></i>
+        </a>
     </div>
 </section>
 
@@ -332,9 +409,6 @@
 
     </div>
 </section>
-
-
-
 
 
 <!----testimonial---->
@@ -494,5 +568,117 @@
 </section>
 
 
+
+<script>
+
+document.addEventListener('DOMContentLoaded', function () {
+    const form = document.getElementById('rideBookingForm');
+    if (!form) return;
+
+    form.addEventListener('submit', function(e) {
+        e.preventDefault();
+
+        let button = document.getElementById('calculateFareBtn');
+        let buttonWrapper = document.getElementById('calculateButtonWrapper');
+        let resultBox = document.getElementById('fareResult');
+        let errorBox = document.getElementById('fareError');
+        let bookNowBtn = document.getElementById('bookNowBtn');
+
+        // Hide previous results and errors
+        $(resultBox).hide();
+        $(errorBox).hide();
+        $(bookNowBtn).hide();
+
+        button.disabled = true;
+        button.innerHTML = 'Calculating...';
+
+        fetch("{{ route('ride.calculate.fare') }}", {
+            method: 'POST',
+            headers: {
+                'X-CSRF-TOKEN': form.querySelector('[name="_token"]').value,
+                'Accept': 'application/json'
+            },
+            body: new FormData(form)
+        })
+        .then(async response => {
+            let data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.message || 'Unable to calculate fare.');
+            }
+
+            return data;
+        })
+        .then(data => {
+
+            if (!data.status) {
+                throw new Error(data.message || 'Unable to calculate fare.');
+            }
+
+            // Show fare
+            document.getElementById('totalFare').textContent =
+                '₹' + Number(data.total_fare).toLocaleString('en-IN', {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2
+                });
+
+            // Show distance
+            document.getElementById('totalDistance').textContent =
+                data.estimated_distance !== null && data.estimated_distance !== undefined
+                    ? Number(data.estimated_distance).toFixed(2).replace(/\.?0+$/, '') + ' KM'
+                    : 'Not available';
+
+            // Hide calculate button
+            $(buttonWrapper).hide();
+
+            // Show fare result and Book Now button
+            $(resultBox).show();
+            $(bookNowBtn).show();
+
+            resultBox.scrollIntoView({
+                behavior: 'smooth',
+                block: 'center'
+            });
+
+        })
+        .catch(error => {
+
+            errorBox.textContent = error.message;
+            $(errorBox).show();
+
+        })
+        .finally(() => {
+
+            button.disabled = false;
+            button.innerHTML = 'Calculate Ride Fare';
+
+        });
+
+    });
+});
+
+</script>
+
+<script>
+$('#bookNowBtn').on('click', function(e) {
+    e.preventDefault();
+
+    @guest
+        // Open modal
+        $('#registerModal').modal('show');
+
+        // Activate Login tab
+        $('#pills-profile-tab').tab('show');
+
+        // Reset OTP login view if previously opened
+        $('#emailOtpLoginBox').hide();
+        $('#emailOtpLoginForm')[0].reset();
+
+    @else
+        // Redirect logged-in user to booking page
+        // window.location.href = "{{ route('ride.booking') }}";
+    @endguest
+});
+</script>
 
 @endsection
